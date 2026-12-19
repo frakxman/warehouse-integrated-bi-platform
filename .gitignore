@@ -1,0 +1,80 @@
+# ==========================
+# Operating System
+# ==========================
+
+.DS_Store
+Thumbs.db
+
+
+# ==========================
+# Python
+# ==========================
+
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environments
+venv/
+env/
+.venv/
+
+
+# ==========================
+# Jupyter Notebook
+# ==========================
+
+.ipynb_checkpoints/
+
+
+# ==========================
+# Data files
+# ==========================
+
+# Raw source data
+data/raw/
+
+# Processed/generated data
+data/processed/
+
+# Temporary files
+data/temp/
+
+
+# ==========================
+# Secrets and configuration
+# ==========================
+
+.env
+*.env
+
+
+# ==========================
+# Database files
+# ==========================
+
+*.sql.bak
+*.sqlite
+*.db
+
+
+# ==========================
+# Logs
+# ==========================
+
+*.log
+
+
+# ==========================
+# Power BI
+# ==========================
+
+*.pbix.lock
+
+
+# ==========================
+# IDE
+# ==========================
+
+.vscode/
+.idea/
