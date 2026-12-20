@@ -10,12 +10,20 @@ of the ETL process.
 The staging layer stores raw source data before validation,
 transformation and loading into the Data Warehouse.
 
-Source files:
-- Time
-- Clients
-- Cities
-- Products
-- Sales
+Source files (server-side paths, flat structure):
+- /var/lib/mysql-files/time.csv
+- /var/lib/mysql-files/clients.csv
+- /var/lib/mysql-files/cities.csv     (source: stores.csv)
+- /var/lib/mysql-files/products.csv
+- /var/lib/mysql-files/sales.csv
+
+Notes:
+- The folder /var/lib/mysql-files/ is the secure_file_priv directory of
+  the official MySQL Docker image. The CSV files must be copied there, for example:
+      docker cp data/raw/time/time.csv <container>:/var/lib/mysql-files/time.csv
+      docker cp data/raw/stores/stores.csv <container>:/var/lib/mysql-files/cities.csv
+- Files are UTF-8 without BOM, delimited by ';' and terminated by CRLF.
+- stores.csv (IdCiudad;Ciudad;Departamento;Region) feeds StgCity.
 */
 
 SET NAMES utf8mb4;
@@ -44,14 +52,17 @@ LINES TERMINATED BY '\r\n'
 IGNORE 1 LINES
 (
     IdTime,
-    FullDate,
+    @Fecha,
     DayNumber,
     MonthNumber,
     QuarterNumber,
     YearNumber,
-    DayOfWeek,
+    @DiaSemana,
     IsWeekend
-);
+)
+SET 
+    FullDate = @Fecha,
+    DayOfWeek = @DiaSemana;
 
 
 -- ============================================================
@@ -66,19 +77,27 @@ OPTIONALLY ENCLOSED BY '"'
 LINES TERMINATED BY '\r\n'
 IGNORE 1 LINES
 (
-    IdClient,
-    Name,
+    @idCliente,
+    @Nombre,
     Email,
-    Phone,
-    Segment,
-    City,
-    Gender,
-    Age
-);
+    @Telefono,
+    @Segmento,
+    @Ciudad,
+    @Sexo,
+    @Edad
+)
+SET 
+    IdClient = @idCliente,
+    Name = @Nombre,
+    Phone = @Telefono,
+    Segment = @Segmento,
+    City = @Ciudad,
+    Gender = @Sexo,
+    Age = @Edad;
 
 
 -- ============================================================
--- City data
+-- City data (source file: cities.csv, originally stores.csv)
 -- ============================================================
 
 LOAD DATA INFILE '/var/lib/mysql-files/cities.csv'
@@ -89,11 +108,16 @@ OPTIONALLY ENCLOSED BY '"'
 LINES TERMINATED BY '\r\n'
 IGNORE 1 LINES
 (
-    IdCity,
-    City,
-    Department,
-    Region
-);
+    @IdCiudad,
+    @Ciudad,
+    @Departamento,
+    @Region
+)
+SET 
+    IdCity = @IdCiudad,
+    City = @Ciudad,
+    Department = @Departamento,
+    Region = @Region;
 
 
 -- ============================================================
@@ -109,13 +133,20 @@ LINES TERMINATED BY '\r\n'
 IGNORE 1 LINES
 (
     IdProduct,
-    ProductName,
-    Brand,
-    Model,
-    Category,
-    Subcategory,
-    Price
-);
+    @ProductoNombre,
+    @Marca,
+    @Modelo,
+    @Categoria,
+    @Subcategoria,
+    @Precio
+)
+SET 
+    ProductName = @ProductoNombre,
+    Brand = @Marca,
+    Model = @Modelo,
+    Category = @Categoria,
+    Subcategory = @Subcategoria,
+    Price = @Precio;
 
 
 -- ============================================================
@@ -130,15 +161,27 @@ OPTIONALLY ENCLOSED BY '"'
 LINES TERMINATED BY '\r\n'
 IGNORE 1 LINES
 (
-    IdSale,
-    IdTime,
-    IdClient,
-    IdProduct,
-    IdStore,
-    Quantity,
-    UnitPrice,
-    TotalSale,
-    UnitCost,
-    UnitMargin,
-    TotalMargin
-);
+    @IdVenta,
+    @IdTiempo,
+    @IdCliente,
+    @IdProducto,
+    @IdTienda,
+    @Cantidad,
+    @PrecioUnitario,
+    @TotalVenta,
+    @CostoUnitario,
+    @MargenUnitario,
+    @MargenTotal
+)
+SET 
+    IdSale = @IdVenta,
+    IdTime = @IdTiempo,
+    IdClient = @IdCliente,
+    IdProduct = @IdProducto,
+    IdStore = @IdTienda,
+    Quantity = @Cantidad,
+    UnitPrice = @PrecioUnitario,
+    TotalSale = @TotalVenta,
+    UnitCost = @CostoUnitario,
+    UnitMargin = @MargenUnitario,
+    TotalMargin = @MargenTotal;

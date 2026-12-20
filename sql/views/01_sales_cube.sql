@@ -10,7 +10,7 @@ This view integrates sales transactions with time, product and
 geographic dimensions to provide aggregated business metrics.
 
 Business analysis dimensions:
-- Month
+- Year and Month (to avoid mixing same months from different years)
 - Product Subcategory
 - Region
 - Department
@@ -19,8 +19,13 @@ Business analysis dimensions:
 Metrics:
 - Quantity Sold
 - Total Sales
-- Total Cost
+- Total Cost (derived from Quantity * UnitCost)
 - Total Margin
+
+Notes:
+- YearNumber is included in GROUP BY to prevent aggregating data
+  from the same month across different years.
+- This view is re-runnable via CREATE OR REPLACE.
 */
 
 SET NAMES utf8mb4;
@@ -32,6 +37,7 @@ CREATE OR REPLACE VIEW vw_sales_cube AS
 
 SELECT
 
+    t.YearNumber AS Year,
     t.MonthNumber AS Month,
 
     p.Subcategory,
@@ -63,6 +69,7 @@ JOIN DimCity c
 
 GROUP BY
 
+    t.YearNumber,
     t.MonthNumber,
 
     p.Subcategory,
