@@ -1,0 +1,44 @@
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: mysql-etl-unad
+    restart: unless-stopped
+    
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-UnadETL2026_Seguro}
+      MYSQL_DATABASE: warehouse_integrated
+      MYSQL_CHARSET: utf8mb4
+      MYSQL_COLLATION: utf8mb4_0900_ai_ci
+    
+    ports:
+      - "3306:3306"
+    
+    volumes:
+      # Persistent data storage
+      - dw_etl_data:/var/lib/mysql
+      
+      # Mount CSV files for LOAD DATA INFILE
+      # Note: Adjust path if your data/raw structure differs
+      - ./data/raw:/var/lib/mysql-files:ro
+      
+      # Optional: Mount SQL scripts for easy execution
+      - ./sql:/docker-entrypoint-initdb.d:ro
+    
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p$$MYSQL_ROOT_PASSWORD"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    
+    networks:
+      - bi-network
+
+volumes:
+  dw_etl_data:
+    driver: local
+
+networks:
+  bi-network:
+    driver: bridge
